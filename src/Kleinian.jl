@@ -10,6 +10,7 @@ module Kleinian
 
 using StaticArrays: SVector, SMatrix
 import LinearAlgebra: dot, ⋅
+import Base: join
 
 # All files share the Kleinian namespace. Load foundations before their users.
 include("Coefficients.jl")
@@ -18,21 +19,23 @@ include("HyperbolicGeometry.jl")
 include("HyperbolicObjects.jl")
 include("Isometries.jl")
 include("Models.jl")
+include("GeometricOperations.jl")
 include("Boundary.jl")
 # Plotting interfaces live here; Makie methods live in ext/KleinianMakieExt.jl.
 include("Visualization.jl")
 
-export AbstractIsometry, basisblade, basisvector, checked_inverse, cliffordconjugate,
+export AbstractIsometry, Axis, basisblade, basisvector, checked_inverse, cliffordconjugate,
        clvector, coefficient, coefficient_complex, coefficient_imaginary_unit, coefficient_isfinite,
        coefficients, complexcoordinate, complexidealpoint, coordinates, crossratio,
-       distance, dot, dual, Elliptic, Geodesic,
-       geometricproduct, grade, gradeinvolution, HalfTurn, Horosphere,
-       HyperbolicPlane, hyperbolicplot, hyperbolicplot!, HyperbolicPoint, idealcenter,
-       IdealPoint, isidentity, isincident, IsometryProduct, leftcontract,
-       mapcoefficients, matrix, MobiusIsometry, modelboundary!, modelcoordinates,
-       modelidealpoint, modelpoint, Multivector, Parabolic, plotgeometry,
-       representative, rescale, sameaxis, scalar, scalarpart,
-       sl2matrix, Translation, undual, unitvector, versor,
+       distance, dot, dual, Elliptic, foot, Geodesic,
+       geometricproduct, grade, gradeinvolution, HalfTurn, Horosphere, horospherethrough,
+       HyperbolicPlane, hyperbolicplot, hyperbolicplot!, HyperbolicPoint, HyperidealPole,
+       idealcenter, IdealPoint, intersection, IntersectionResult, invariant, isidentity,
+       isincident, IsometryProduct, join, kind, leftcontract,
+       mapcoefficients, matrix, meet, MobiusIsometry, modelboundary!, modelcoordinates,
+       modelidealpoint, modelpoint, Multivector, Parabolic, perpendicular, perpendicularplane,
+       plotgeometry, polarplane, representative, rescale, residual, resultvalue, sameaxis,
+       scalar, scalarpart, sl2matrix, Translation, undual, unitvector, unoriented, versor,
        VersorIsometry, wedge, ∧, ⋅
 
 end

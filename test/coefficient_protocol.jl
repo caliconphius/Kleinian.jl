@@ -46,4 +46,18 @@ Base.hash(a::ParentCoefficient,h::UInt)=hash((a.parent,a.value),h)
     @test P(o) in H
     @test rescale(p,parentcoefficient(2))==p
     @test eltype(versor(P))==ParentCoefficient
+
+    plane = HyperbolicPlane(e3)
+    otherplane = HyperbolicPlane(e2)
+    r = meet(otherplane,plane)
+    @test kind(r) == :geodesic
+    @test resultvalue(r) == reverse(Geodesic(e0∧e1))
+    r = meet(L,plane)
+    @test kind(r) == :finite && resultvalue(r) == o
+    r = meet(Geodesic(e0∧e1),Geodesic(e0∧e2))
+    @test kind(r) == :finite && resultvalue(r) == o
+    r = intersection(plane,H)
+    @test kind(r) == :tangent && resultvalue(r) == o
+    @test horospherethrough(IdealPoint(e0+e3),o) == H
+    @test unoriented(L) == unoriented(reverse(L))
 end

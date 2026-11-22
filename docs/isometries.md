@@ -26,6 +26,11 @@ becomes (v⋅h)²=-v²; this incidence test needs no square root. Both vectors a
 future directed, which fixes the sign lost by squaring.
 `idealcenter(H)` returns the null ray corresponding to the horosphere's centre.
 
+For joins, projective meets, hyperideal poles, unoriented axes and horosphere
+intersection classifiers, see [geometric operations](geometric-operations.md).
+That API returns typed `IntersectionResult` values rather than forcing every
+outcome into a point constructor.
+
 Incidence is exact by default, with an optional `atol` on the algebraic
 residual. This tolerance is not projectively invariant: rescaling inputs
 rescales the residual. Constructors validate exact backend values exactly.
