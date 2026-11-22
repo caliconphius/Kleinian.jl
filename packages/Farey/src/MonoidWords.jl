@@ -171,26 +171,26 @@ end
 function gens(x::MonoidWord{T}; p=nothing) where T
   p = isnothing(p) ? x.exp : p
   elem = flatten((x.word[2:end], [x.last]))
-  p > 0 ? cycle(elem, p) :
-  cycle(elem, abs(p)) |>
+  p > 0 ? flatten(repeated(elem, p)) :
+  flatten(repeated(elem, abs(p))) |>
   elem -> map(e -> -e, elem) |>
           Iterators.reverse
 end
 
 function eachgen(x::MonoidWord{T}) where T<:AbstractFreeGen
-  flatmap(c -> cycle([T(c.id; inv=c.inv)], (c.exp)), gens(x))
+  flatmap(c -> flatten(repeated([T(c.id; inv=c.inv)], c.exp)), gens(x))
 end
 
 function eachgen(x::MonoidWord{T}) where T<:AbstractCyclicGen
-  flatmap(c -> cycle([T(id(c), inv=c.gen.inv)], abs(c.exp)), gens(x))
+  flatmap(c -> flatten(repeated([T(id(c), inv=c.gen.inv)], abs(c.exp))), gens(x))
 end
 
 function eachgen(c::T) where T<:AbstractFreeGen
-  cycle([T(c.id; inv=c.inv)], (c.exp))
+  flatten(repeated([T(c.id; inv=c.inv)], c.exp))
 end
 
 function eachgen(c::T) where T<:AbstractCyclicGen
-  cycle([T(id(c))^sign(c.exp)], abs(c.exp))
+  flatten(repeated([T(id(c))^sign(c.exp)], abs(c.exp)))
 end
 
 Base.iterate(c::T) where T<:AbstractMonoidElement = Iterators.peel(eachgen(c))

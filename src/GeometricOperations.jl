@@ -3,27 +3,27 @@
 # of hyperbolic space and are never coerced into HyperbolicPoint.
 
 """An orientation-forgetting view of a GA geodesic."""
-struct Axis{G<:Geodesic}
+struct GeodesicAxis{G<:Geodesic}
     geodesic::G
 end
-Axis(L::Multivector) = Axis(Geodesic(L))
-unoriented(g::Geodesic) = Axis(g)
-unoriented(a::Axis) = a
-representative(a::Axis) = representative(a.geodesic)
-sameaxis(a::Axis,b::Axis) = sameaxis(a.geodesic,b.geodesic)
-sameaxis(a::Axis,b::Geodesic) = sameaxis(a.geodesic,b)
-sameaxis(a::Geodesic,b::Axis) = sameaxis(a,b.geodesic)
-Base.:(==)(a::Axis,b::Axis) = sameaxis(a,b)
-Base.isequal(a::Axis,b::Axis) = isequal(a.geodesic,b.geodesic) || sameaxis(a,b)
-Base.hash(a::Axis,h::UInt) = hash(_blade_key(representative(a)),hash(:Axis,h))
-mapcoefficients(f,a::Axis) = Axis(mapcoefficients(f,a.geodesic))
-function Base.show(io::IO,a::Axis)
-    print(io,"Axis("); show(io,representative(a)); print(io,")")
+GeodesicAxis(L::Multivector) = GeodesicAxis(Geodesic(L))
+unoriented(g::Geodesic) = GeodesicAxis(g)
+unoriented(a::GeodesicAxis) = a
+representative(a::GeodesicAxis) = representative(a.geodesic)
+sameaxis(a::GeodesicAxis,b::GeodesicAxis) = sameaxis(a.geodesic,b.geodesic)
+sameaxis(a::GeodesicAxis,b::Geodesic) = sameaxis(a.geodesic,b)
+sameaxis(a::Geodesic,b::GeodesicAxis) = sameaxis(a,b.geodesic)
+Base.:(==)(a::GeodesicAxis,b::GeodesicAxis) = sameaxis(a,b)
+Base.isequal(a::GeodesicAxis,b::GeodesicAxis) = a==b
+Base.hash(a::GeodesicAxis,h::UInt) = hash(_blade_key(representative(a)),hash(:GeodesicAxis,h))
+mapcoefficients(f,a::GeodesicAxis) = GeodesicAxis(mapcoefficients(f,a.geodesic))
+function Base.show(io::IO,a::GeodesicAxis)
+    print(io,"GeodesicAxis("); show(io,representative(a)); print(io,")")
 end
-isincident(p::Union{HyperbolicPoint,IdealPoint},a::Axis;atol=0) =
+isincident(p::Union{HyperbolicPoint,IdealPoint},a::GeodesicAxis;atol=0) =
     isincident(p,a.geodesic;atol)
-Base.in(p::Union{HyperbolicPoint,IdealPoint},a::Axis) = isincident(p,a)
-(g::AbstractIsometry)(a::Axis) = Axis(g(a.geodesic))
+Base.in(p::Union{HyperbolicPoint,IdealPoint},a::GeodesicAxis) = isincident(p,a)
+(g::AbstractIsometry)(a::GeodesicAxis) = GeodesicAxis(g(a.geodesic))
 
 """A projective spacelike pole; its polar is a genuine hyperbolic plane."""
 struct HyperidealPole{T}
@@ -107,7 +107,7 @@ function join(x::_PointLike,L::Geodesic;atol=0)
     end
     HyperbolicPlane(dual(J))
 end
-join(x::_PointLike,a::Axis;kwargs...) = join(x,a.geodesic;kwargs...)
+join(x::_PointLike,a::GeodesicAxis;kwargs...) = join(x,a.geodesic;kwargs...)
 
 """Construct the unique horosphere centred at q and passing through x."""
 function horospherethrough(q::IdealPoint,x::HyperbolicPoint)
@@ -127,7 +127,7 @@ function perpendicularplane(x::HyperbolicPoint,L::Geodesic)
     B = _lorentz_unit(representative(L))
     HyperbolicPlane(-leftcontract(unitvector(x),B))
 end
-perpendicularplane(x::HyperbolicPoint,a::Axis) = perpendicularplane(x,a.geodesic)
+perpendicularplane(x::HyperbolicPoint,a::GeodesicAxis) = perpendicularplane(x,a.geodesic)
 
 """Perpendicular foot of a finite point on a hyperbolic plane."""
 function foot(x::HyperbolicPoint,P::HyperbolicPlane)
@@ -143,7 +143,7 @@ function foot(x::HyperbolicPoint,L::Geodesic)
     B = _lorentz_unit(representative(L))
     _finite_future(leftcontract(xv,B)*B)
 end
-foot(x::HyperbolicPoint,a::Axis) = foot(x,a.geodesic)
+foot(x::HyperbolicPoint,a::GeodesicAxis) = foot(x,a.geodesic)
 
 # Meet two plane normals. n∧m = 0 is coincidence; a nonzero null square
 # is asymptotic; a positive square is the common perpendicular axis.
@@ -190,8 +190,8 @@ function meet(L::Geodesic,P::HyperbolicPlane;atol=0)
     IntersectionResult(:hyperideal,(pole=pole,plane=polarplane(pole));invariant=s,residual=q)
 end
 meet(P::HyperbolicPlane,L::Geodesic;kwargs...) = meet(L,P;kwargs...)
-meet(a::Axis,P::HyperbolicPlane;kwargs...) = meet(a.geodesic,P;kwargs...)
-meet(P::HyperbolicPlane,a::Axis;kwargs...) = meet(a.geodesic,P;kwargs...)
+meet(a::GeodesicAxis,P::HyperbolicPlane;kwargs...) = meet(a.geodesic,P;kwargs...)
+meet(P::HyperbolicPlane,a::GeodesicAxis;kwargs...) = meet(a.geodesic,P;kwargs...)
 
 function meet(P::HyperbolicPlane,Q::HyperbolicPlane,R::HyperbolicPlane;atol=0)
     J = representative(P)∧representative(Q)∧representative(R)
@@ -271,7 +271,7 @@ end
 
 """Meet two geodesics, retaining finite, ideal, hyperideal and skew cases."""
 function meet(L::Geodesic,M::Geodesic;atol=0)
-    sameaxis(L,M) && return IntersectionResult(:coincident,Axis(L);residual=zero(representative(L)))
+    sameaxis(L,M) && return IntersectionResult(:coincident,GeodesicAxis(L);residual=zero(representative(L)))
     a,b = _geodesic_factors(L;atol)
     c,d = _geodesic_factors(M;atol)
     sample = coefficient(a,1)
@@ -283,7 +283,7 @@ function meet(L::Geodesic,M::Geodesic;atol=0)
     if isempty(kernel)
         return IntersectionResult(:skew,nothing;invariant=0,residual=A)
     elseif length(kernel) == 2
-        return IntersectionResult(:coincident,Axis(L);residual=A)
+        return IntersectionResult(:coincident,GeodesicAxis(L);residual=A)
     end
     x = kernel[1]
     q = _combine_vector(a,b,x)
@@ -295,9 +295,9 @@ function meet(L::Geodesic,M::Geodesic;atol=0)
     end
     IntersectionResult(:hyperideal,HyperidealPole(q);invariant=s,residual=x)
 end
-meet(a::Axis,b::Axis;kwargs...) = meet(a.geodesic,b.geodesic;kwargs...)
-meet(a::Axis,b::Geodesic;kwargs...) = meet(a.geodesic,b;kwargs...)
-meet(a::Geodesic,b::Axis;kwargs...) = meet(a,b.geodesic;kwargs...)
+meet(a::GeodesicAxis,b::GeodesicAxis;kwargs...) = meet(a.geodesic,b.geodesic;kwargs...)
+meet(a::GeodesicAxis,b::Geodesic;kwargs...) = meet(a.geodesic,b;kwargs...)
+meet(a::Geodesic,b::GeodesicAxis;kwargs...) = meet(a,b.geodesic;kwargs...)
 
 """Classify the actual intersection of two horospheres/horosphere objects."""
 function intersection(P::HyperbolicPlane,H::Horosphere;atol=0)
@@ -333,8 +333,8 @@ function intersection(L::Geodesic,H::Horosphere;atol=0)
     IntersectionResult(:empty,nothing;invariant=tau,residual=u)
 end
 intersection(H::Horosphere,L::Geodesic;kwargs...) = intersection(L,H;kwargs...)
-intersection(a::Axis,H::Horosphere;kwargs...) = intersection(a.geodesic,H;kwargs...)
-intersection(H::Horosphere,a::Axis;kwargs...) = intersection(a.geodesic,H;kwargs...)
+intersection(a::GeodesicAxis,H::Horosphere;kwargs...) = intersection(a.geodesic,H;kwargs...)
+intersection(H::Horosphere,a::GeodesicAxis;kwargs...) = intersection(a.geodesic,H;kwargs...)
 
 function intersection(H::Horosphere,K::Horosphere;atol=0)
     h,k = representative(H),representative(K)

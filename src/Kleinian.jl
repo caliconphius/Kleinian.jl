@@ -24,7 +24,7 @@ include("Boundary.jl")
 # Plotting interfaces live here; Makie methods live in ext/KleinianMakieExt.jl.
 include("Visualization.jl")
 
-export AbstractIsometry, Axis, basisblade, basisvector, checked_inverse, cliffordconjugate,
+export AbstractIsometry, GeodesicAxis, basisblade, basisvector, checked_inverse, cliffordconjugate,
        clvector, coefficient, coefficient_complex, coefficient_imaginary_unit, coefficient_isfinite,
        coefficients, complexcoordinate, complexidealpoint, coordinates, crossratio,
        distance, dot, dual, Elliptic, foot, Geodesic,

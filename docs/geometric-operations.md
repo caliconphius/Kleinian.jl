@@ -7,10 +7,11 @@ and [Geometry and isometries](isometries.md).
 
 ## Orientation and polar objects
 
-`unoriented(g)` returns an `Axis(g)` view. An `Axis` identifies `g` with
-`reverse(g)`, while `Geodesic` remains oriented for signed translations and
-rotations. `Axis` supports incidence, `sameaxis`, equality and isometry action.
-Do not pass an `Axis` to constructors whose mathematical parameter depends on
+`unoriented(g)` returns a `GeodesicAxis(g)` view. A `GeodesicAxis` identifies
+`g` with `reverse(g)`, while `Geodesic` remains oriented for signed translations
+and rotations. `GeodesicAxis` supports incidence, `sameaxis`, equality and
+isometry action. The name deliberately avoids Makie's exported `Axis` type.
+Do not pass a `GeodesicAxis` to constructors whose mathematical parameter depends on
 an oriented axis.
 
 `HyperidealPole(q)` stores a spacelike vector up to nonzero projective scale.
@@ -119,7 +120,7 @@ formulas. Results distinguish `:coincident`, `:finite`, `:asymptotic`,
 ultraparallel pair, not skew lines. The present result does not automatically
 construct every common perpendicular.
 
-`Axis` inputs are accepted and forget line orientation in tests/equality.
+`GeodesicAxis` inputs are accepted and forget line orientation in tests/equality.
 Return values are chosen by the deterministic construction signs; call
 `unoriented` when oriented blades are not wanted.
 
